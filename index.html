@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>What Kind of Test Taker Are You?</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html, body { margin: 0; padding: 0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+
+const INK = "#26313f";
+const PAPER = "#eeeadf";
+const PAPER_LINE = "#d8d2c0";
+const PENCIL = "#4b5563";
+const STAMP = "#a4342a";
+const HILITE = "#e8b93b";
+
+const QUESTIONS = [
+  {
+    prompt: "When you begin studying for a major exam, you usually:",
+    options: {
+      A: "Dive in quickly but feel you want to be done with the test before it begins.",
+      B: "Go very slowly, reading and re-reading every detail.",
+      C: "Want to understand and cover every possible aspect of the material.",
+      D: "Focus on specific points and build information around them.",
+      E: "Keep revising your approach or notes.",
+      F: "Put it off until later and struggle to catch up.",
+    },
+  },
+  {
+    prompt: "During a timed multiple-choice test, your typical pace is:",
+    options: {
+      A: "Fast. You finish early and rarely go back.",
+      B: "Extremely slow. You often run out of time because of over-focusing on details.",
+      C: "Thoughtful. You explore many angles of each question but can overthink.",
+      D: "You build a case for your preferred answer instead of what the question is asking.",
+      E: "You frequently change answers and reconsider.",
+      F: "Inconsistent because you didn't prepare enough in advance.",
+    },
+  },
+  {
+    prompt: "When reading an exam question, you tend to:",
+    options: {
+      A: "Skip over key words to answer quickly.",
+      B: "Re-read the item multiple times, paying too much attention to every word.",
+      C: "Over-analyze and read more into the question than is written.",
+      D: "Focus on one piece of information and argue for your chosen answer.",
+      E: "Consider the question from every possible angle before deciding.",
+      F: "Rush through because you started studying too late and/or too little.",
+    },
+  },
+  {
+    prompt: "After choosing an answer, you most often:",
+    options: {
+      A: "Stick with your first choice and move on.",
+      B: "Spend a long time confirming every detail before moving on.",
+      C: "Wonder if there are deeper connections or knowledge you should consider.",
+      D: "Look for ways to justify why your answer is correct based on one fact.",
+      E: "Second-guess yourself and change the answer.",
+      F: "Feel anxious because your test prep was incomplete.",
+    },
+  },
+  {
+    prompt: "Your biggest challenge with essay or open-ended questions is:",
+    options: {
+      A: "Not having enough time to fully develop your response.",
+      B: "Getting lost in too many small details and missing the main point.",
+      C: "Wanting to explain everything you know about the topic.",
+      D: "Arguing strongly for a specific viewpoint instead of answering the intended question.",
+      E: "Constantly revising and changing what you've written.",
+      F: "Not having enough prepared content due to procrastination.",
+    },
+  },
+  {
+    prompt: "When taking practice exams or timed quizzes, you usually:",
+    options: {
+      A: "Complete them quickly without much reflection.",
+      B: "Work through them very slowly, reviewing every option repeatedly.",
+      C: "Overthink each item and consider multiple interpretations.",
+      D: "Defend one answer choice by building a case around key details.",
+      E: "Frequently change answers during review.",
+      F: "Avoid them or start too late to benefit fully.",
+    },
+  },
+  {
+    prompt: "When you face a difficult question, you are most likely to:",
+    options: {
+      A: "Select an answer quickly and proceed.",
+      B: "Spend excessive time analyzing every word and option.",
+      C: "Explore all possible related knowledge or scenarios.",
+      D: "Build a logical argument around one important fact.",
+      E: "Flip between two or more choices repeatedly.",
+      F: "Feel unprepared due to gaps in your studying.",
+    },
+  },
+  {
+    prompt: "Your study notes are typically:",
+    options: {
+      A: "Brief and to the point because you prefer speed.",
+      B: "Extremely detailed with lots of extra information.",
+      C: "Comprehensive because you want to cover every angle.",
+      D: 'Organized around specific arguments or "cases."',
+      E: "Frequently revised or rewritten.",
+      F: "Incomplete because you keep delaying taking notes.",
+    },
+  },
+  {
+    prompt: "After finishing an exam, you usually:",
+    options: {
+      A: "Feel confident you finished on time.",
+      B: "Worry you spent too long on the questions.",
+      C: "Wonder if you overthought or over-explained things.",
+      D: "Replay specific questions and justify your answers.",
+      E: "Regret changing several answers.",
+      F: "Wish you had started studying earlier.",
+    },
+  },
+  {
+    prompt: "Which statement best describes your test anxiety?",
+    options: {
+      A: "I rarely feel anxious because I move quickly.",
+      B: "I feel anxious because I'm afraid I missed something small.",
+      C: "I feel anxious because I want to show everything I know.",
+      D: "I feel anxious when my preferred answer doesn't match the question.",
+      E: "Anxiety increases as I keep changing answers.",
+      F: "Anxiety comes from knowing I didn't prepare enough.",
+    },
+  },
+  {
+    prompt: "When studying in a group or with others, you usually:",
+    options: {
+      A: "Want to move through the material faster than the group.",
+      B: "Slow the group down with detailed questions.",
+      C: "Bring up extra related topics or scenarios.",
+      D: "Defend specific viewpoints or interpretations that may not be relevant.",
+      E: "Ask others to confirm or change answers.",
+      F: "Miss sessions or join late.",
+    },
+  },
+  {
+    prompt: "Overall, your exam performance is most often affected by:",
+    options: {
+      A: "Rushing and missing key details.",
+      B: "Spending too much time on individual questions.",
+      C: "Overthinking or bringing in outside knowledge.",
+      D: "Arguing for an answer instead of selecting what is directly asked.",
+      E: "Changing answers at the last minute.",
+      F: "Knowledge gaps from inconsistent preparation.",
+    },
+  },
+];
+
+const TYPES = {
+  A: {
+    name: "The Rusher",
+    tagline: "Fast out of the gate, thin on the details.",
+    characteristics: [
+      "Impatient",
+      "Jumps to conclusions",
+      "Skips key words",
+      "Inadequate consideration of exam items",
+    ],
+    strategies: [
+      "Take practice exams in a timed manner to establish a non-desperate pace, and realize the time allotted is sufficient.",
+      "Use positive self-talk and relaxation techniques during exams.",
+      "Slow your pace deliberately so you stop making the errors that come with rushing.",
+    ],
+  },
+  B: {
+    name: "The Turtle",
+    tagline: "Careful to a fault — detail eats the clock.",
+    characteristics: [
+      "Overly slow and methodical",
+      "Over-attention to extraneous detail",
+      "Reads and re-reads exam item details",
+      "Misses the theme of exam items",
+    ],
+    strategies: [
+      "Take practice exams timed to complete about 50 multiple-choice items an hour.",
+      "Study in bullet format instead of dense paragraphs.",
+      "Practice identifying each item's focus, selecting the best answer, and moving on.",
+    ],
+  },
+  C: {
+    name: "The Philosopher",
+    tagline: "Brilliant and thorough — sometimes too thorough.",
+    characteristics: [
+      "Thoughtful, talented, intelligent, and disciplined",
+      "Excels in essay questions",
+      "Over-analyzes and reads into exam items",
+      "Wants to know and answer everything about the topic",
+      "Over-applies clinical knowledge",
+    ],
+    strategies: [
+      "Study in bullet, not paragraph, form.",
+      "Focus only on the exam item in front of you.",
+      "Look for the simple, straightforward answer first.",
+      "Remember: your job is to select the best answer, not address every possible angle.",
+    ],
+  },
+  D: {
+    name: "The Lawyer",
+    tagline: "Builds a case for an answer instead of reading the question.",
+    characteristics: [
+      "Thoughtful, talented, intelligent, and disciplined",
+      "Picks out a bit of information and builds a case on it",
+      "Reads into an item to argue for a preferred answer instead of determining what's actually asked",
+    ],
+    strategies: [
+      "Focus on what the exam item is asking — and only what it's asking.",
+      "Remind yourself your job is to pass the exam, not prove a point.",
+      "Save the debate for later — you can help write better items after you pass.",
+    ],
+  },
+  E: {
+    name: "The Second-Guesser",
+    tagline: "Every angle looks right, so nothing feels settled.",
+    characteristics: [
+      "Often a Philosopher who reads into an item",
+      "Looks at the exam item from every angle",
+      "Keeps changing answers, which raises anxiety and clouds thinking, leading to even faster changes",
+    ],
+    strategies: [
+      "Use the \u2018lightbulb\u2019 strategy: only change an answer if you can name a solid reason to reject the first one and a solid reason for the new one.",
+      "If you don't get that lightbulb moment, leave your original answer alone.",
+    ],
+  },
+  F: {
+    name: "The Squisher / Procrastinator",
+    tagline: "Time keeps slipping, and the gaps stay open.",
+    characteristics: [
+      "Puts things off",
+      "Doesn't reschedule missed study time",
+      "Mastery of exam content isn't reached — major knowledge gaps remain",
+    ],
+    strategies: [
+      "Build a step-by-step study plan.",
+      "Dig in and get started, even imperfectly.",
+      "Adopt a \u201cno excuses\u201d attitude toward your schedule.",
+      "Join a study group or study partner to stay on track.",
+    ],
+  },
+};
+
+const LETTERS = ["A", "B", "C", "D", "E", "F"];
+
+function Bubble({ filled, size = 34 }) {
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: size,
+        height: size,
+        borderRadius: "9999px",
+        border: `2px solid ${PENCIL}`,
+        backgroundColor: filled ? PENCIL : "transparent",
+        color: filled ? PAPER : PENCIL,
+        fontFamily: "Georgia, 'Times New Roman', serif",
+        fontWeight: 700,
+        fontSize: size * 0.42,
+        flexShrink: 0,
+        transition: "background-color 150ms ease, color 150ms ease",
+      }}
+    />
+  );
+}
+
+function TestTakerQuiz() {
+  const [screen, setScreen] = React.useState("intro");
+  const [answers, setAnswers] = React.useState({});
+  const [current, setCurrent] = React.useState(0);
+
+  const totalAnswered = Object.keys(answers).length;
+  const allAnswered = totalAnswered === QUESTIONS.length;
+
+  function selectAnswer(letter) {
+    setAnswers((prev) => ({ ...prev, [current]: letter }));
+    if (current < QUESTIONS.length - 1) {
+      setTimeout(() => setCurrent((c) => c + 1), 180);
+    }
+  }
+
+  function restart() {
+    setAnswers({});
+    setCurrent(0);
+    setScreen("intro");
+  }
+
+  function tally() {
+    const counts = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+    Object.values(answers).forEach((l) => {
+      counts[l] += 1;
+    });
+    const max = Math.max(...Object.values(counts));
+    const top = LETTERS.filter((l) => counts[l] === max);
+    return { counts, top, max };
+  }
+
+  const outerStyle = {
+    minHeight: "100%",
+    backgroundColor: PAPER,
+    backgroundImage: `repeating-linear-gradient(${PAPER_LINE} 0 1px, transparent 1px 32px)`,
+    color: INK,
+    fontFamily:
+      "'Courier New', ui-monospace, SFMono-Regular, Menlo, monospace",
+    padding: "0",
+  };
+
+  return (
+    <div style={outerStyle} className="w-full">
+      <div className="max-w-2xl mx-auto px-5 py-8 sm:px-8 sm:py-10">
+        {/* Letterhead */}
+        <div
+          className="flex items-center justify-between pb-4 mb-6"
+          style={{ borderBottom: `2px solid ${INK}` }}
+        >
+          <div>
+            <div
+              className="text-xs tracking-[0.25em] uppercase"
+              style={{ color: PENCIL }}
+            >
+              Exam Prep Diagnostic
+            </div>
+            <h1
+              style={{
+                fontFamily: "Georgia, 'Times New Roman', serif",
+                fontWeight: 700,
+              }}
+              className="text-2xl sm:text-3xl"
+            >
+              What Kind of Test Taker Are You?
+            </h1>
+          </div>
+          <div
+            className="hidden sm:flex items-center justify-center text-center leading-tight"
+            style={{
+              width: 64,
+              height: 64,
+              borderRadius: "9999px",
+              border: `2px solid ${STAMP}`,
+              color: STAMP,
+              transform: "rotate(-8deg)",
+              fontSize: 10,
+              fontWeight: 700,
+              letterSpacing: "0.05em",
+            }}
+          >
+            FORM
+            <br />
+            A&ndash;F
+          </div>
+        </div>
+
+        {screen === "intro" && (
+          <div>
+            <p className="mb-4 leading-relaxed text-sm sm:text-base">
+              Twelve questions about how you actually study and sit for
+              exams &mdash; not how you wish you did. For each item, bubble in
+              the option (A through F) that fits you best. There are no
+              right or wrong answers.
+            </p>
+            <p className="mb-8 leading-relaxed text-sm sm:text-base">
+              At the end you'll get your dominant test-taking personality
+              type, plus the specific habits and strategies tied to it.
+            </p>
+            <button
+              onClick={() => setScreen("quiz")}
+              className="px-6 py-3 text-sm font-bold tracking-wide uppercase"
+              style={{
+                backgroundColor: INK,
+                color: PAPER,
+                borderRadius: 2,
+              }}
+            >
+              Begin Exam &rarr;
+            </button>
+          </div>
+        )}
+
+        {screen === "quiz" && (
+          <div>
+            {/* progress bubble sheet */}
+            <div className="flex flex-wrap gap-2 mb-8">
+              {QUESTIONS.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setCurrent(i)}
+                  aria-label={`Go to question ${i + 1}`}
+                  style={{ cursor: "pointer", background: "none", border: "none", padding: 0 }}
+                >
+                  <Bubble filled={answers[i] !== undefined} size={22} />
+                </button>
+              ))}
+            </div>
+
+            <div
+              className="text-xs mb-2 tracking-[0.2em] uppercase"
+              style={{ color: PENCIL }}
+            >
+              Item {current + 1} of {QUESTIONS.length}
+            </div>
+            <p
+              className="mb-6 text-lg sm:text-xl leading-snug"
+              style={{
+                fontFamily: "Georgia, 'Times New Roman', serif",
+              }}
+            >
+              {QUESTIONS[current].prompt}
+            </p>
+
+            <div className="space-y-3">
+              {LETTERS.map((letter) => {
+                const selected = answers[current] === letter;
+                return (
+                  <button
+                    key={letter}
+                    onClick={() => selectAnswer(letter)}
+                    className="w-full flex items-start gap-3 text-left px-3 py-3 transition-colors"
+                    style={{
+                      backgroundColor: selected ? "#e4dfcd" : "transparent",
+                      border: `1px solid ${selected ? INK : PAPER_LINE}`,
+                      borderRadius: 3,
+                    }}
+                  >
+                    <Bubble filled={selected} />
+                    <span className="text-sm sm:text-base leading-snug pt-1">
+                      {letter}.{" "}
+                      {QUESTIONS[current].options[letter]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center justify-between mt-8">
+              <button
+                onClick={() => setCurrent((c) => Math.max(0, c - 1))}
+                disabled={current === 0}
+                className="text-xs uppercase tracking-widest px-4 py-2"
+                style={{
+                  color: current === 0 ? "#b7b2a1" : PENCIL,
+                  border: `1px solid ${current === 0 ? "#dcd7c8" : PENCIL}`,
+                  borderRadius: 2,
+                }}
+              >
+                &larr; Back
+              </button>
+
+              {current < QUESTIONS.length - 1 ? (
+                <button
+                  onClick={() => setCurrent((c) => Math.min(QUESTIONS.length - 1, c + 1))}
+                  className="text-xs uppercase tracking-widest px-4 py-2"
+                  style={{
+                    color: PENCIL,
+                    border: `1px solid ${PENCIL}`,
+                    borderRadius: 2,
+                  }}
+                >
+                  Skip &rarr;
+                </button>
+              ) : (
+                <button
+                  onClick={() => setScreen("results")}
+                  disabled={!allAnswered}
+                  className="text-xs uppercase tracking-widest px-5 py-2 font-bold flex items-center gap-2"
+                  style={{
+                    backgroundColor: allAnswered ? INK : "#dcd7c8",
+                    color: allAnswered ? PAPER : "#9c9686",
+                    borderRadius: 2,
+                  }}
+                >
+                  ✓ Submit ({totalAnswered}/{QUESTIONS.length})
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {screen === "results" && (() => {
+          const { counts, top, max } = tally();
+          const primary = TYPES[top[0]];
+          return (
+            <div>
+              <div className="flex flex-col items-center text-center mb-8 mt-2">
+                <div
+                  style={{
+                    border: `3px solid ${STAMP}`,
+                    color: STAMP,
+                    borderRadius: "9999px",
+                    padding: "18px 26px",
+                    transform: "rotate(-4deg)",
+                  }}
+                >
+                  <div
+                    className="text-[10px] tracking-[0.3em] uppercase mb-1"
+                  >
+                    Diagnostic Result
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "Georgia, 'Times New Roman', serif",
+                      fontWeight: 700,
+                    }}
+                    className="text-2xl sm:text-3xl"
+                  >
+                    {primary.name}
+                    {top.length > 1 && " *"}
+                  </div>
+                </div>
+                <p className="mt-4 text-sm sm:text-base italic" style={{ color: PENCIL }}>
+                  {primary.tagline}
+                </p>
+                {top.length > 1 && (
+                  <p className="mt-2 text-xs" style={{ color: PENCIL }}>
+                    * Tied with{" "}
+                    {top
+                      .slice(1)
+                      .map((l) => TYPES[l].name)
+                      .join(" and ")}{" "}
+                    &mdash; read both descriptions below, since strong traits
+                    of each are showing up in how you test.
+                  </p>
+                )}
+              </div>
+
+              {/* tally sheet */}
+              <div className="mb-8">
+                <div
+                  className="text-xs tracking-[0.2em] uppercase mb-3"
+                  style={{ color: PENCIL }}
+                >
+                  Answer Tally
+                </div>
+                <div className="space-y-2">
+                  {LETTERS.map((l) => (
+                    <div key={l} className="flex items-center gap-3">
+                      <span className="w-5 text-xs font-bold">{l}</span>
+                      <span className="text-xs w-24 truncate" style={{ color: PENCIL }}>
+                        {TYPES[l].name}
+                      </span>
+                      <div
+                        className="flex-1"
+                        style={{ backgroundColor: PAPER_LINE, height: 10, borderRadius: 2 }}
+                      >
+                        <div
+                          style={{
+                            width: `${(counts[l] / QUESTIONS.length) * 100}%`,
+                            backgroundColor: top.includes(l) ? STAMP : PENCIL,
+                            height: 10,
+                            borderRadius: 2,
+                            transition: "width 400ms ease",
+                          }}
+                        />
+                      </div>
+                      <span className="text-xs w-4 text-right">{counts[l]}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* explanation of every type touched, primary first */}
+              <div className="space-y-6">
+                {[...top, ...LETTERS.filter((l) => !top.includes(l) && counts[l] > 0)].map(
+                  (l) => (
+                    <div
+                      key={l}
+                      style={{
+                        border: `1px solid ${top.includes(l) ? INK : PAPER_LINE}`,
+                        borderRadius: 3,
+                      }}
+                      className="p-4"
+                    >
+                      <div className="flex items-baseline gap-2 mb-2">
+                        <h3
+                          style={{
+                            fontFamily: "Georgia, 'Times New Roman', serif",
+                            fontWeight: 700,
+                          }}
+                          className="text-base sm:text-lg"
+                        >
+                          {TYPES[l].name}
+                        </h3>
+                        <span className="text-xs" style={{ color: PENCIL }}>
+                          {counts[l]} of {QUESTIONS.length} answers
+                        </span>
+                      </div>
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <div
+                            className="text-[10px] tracking-[0.2em] uppercase mb-1"
+                            style={{ color: PENCIL }}
+                          >
+                            Characteristics
+                          </div>
+                          <ul className="text-xs sm:text-sm space-y-1 list-disc pl-4">
+                            {TYPES[l].characteristics.map((c, i) => (
+                              <li key={i}>{c}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div>
+                          <div
+                            className="text-[10px] tracking-[0.2em] uppercase mb-1"
+                            style={{ color: PENCIL }}
+                          >
+                            Strategies
+                          </div>
+                          <ul className="text-xs sm:text-sm space-y-1 list-disc pl-4">
+                            {TYPES[l].strategies.map((s, i) => (
+                              <li key={i}>{s}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
+
+              <button
+                onClick={restart}
+                className="mt-8 flex items-center gap-2 text-xs uppercase tracking-widest px-4 py-2"
+                style={{ border: `1px solid ${PENCIL}`, color: PENCIL, borderRadius: 2 }}
+              >
+                ↺ Retake exam
+              </button>
+            </div>
+          );
+        })()}
+      </div>
+    </div>
+  );
+}
+
+
+ReactDOM.createRoot(document.getElementById('root')).render(<TestTakerQuiz />);
+</script>
+</body>
+</html>
